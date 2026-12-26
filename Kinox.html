@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="az" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinoX — Film, Serial & Anime Kataloqu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 500: '#e11d48', 600: '#be123c', 700: '#9f1239' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0d13; }
+    ::-webkit-scrollbar-thumb { background: #272b38; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4154; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .avatar-crop-stage {
+      touch-action: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-[#090b10] text-slate-100 min-h-screen antialiased selection:bg-rose-600 selection:text-white">
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#090b10]/85 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-600/25">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zm6 2.5v7l6-3.5-6-3.5z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight leading-none">
+            Kino<span class="text-rose-500">X</span>
+          </h1>
+          <p class="text-xs text-slate-400 mt-0.5">Filmlər, seriallar və animelər</p>
+        </div>
+      </div>
+
+      <div class="flex-1 min-w-[200px] max-w-md order-3 sm:order-2 w-full sm:w-auto">
+        <div class="relative">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Ad, janr, 2026 və ya status axtar..."
+            class="w-full bg-white/[0.06] border border-white/10 focus:border-rose-500/70 focus:ring-2 focus:ring-rose-500/20 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-400 outline-none transition"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <button
+          id="favFilterBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 transition"
+        >
+          <span class="text-rose-400">♥</span>
+          <span id="favCount">0</span>
+        </button>
+
+        <button
+          id="watchedFilterBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 transition"
+        >
+          <span class="text-emerald-400">✓</span>
+          <span id="watchedCount">0</span>
+        </button>
+
+        <button
+          id="authTriggerBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition shadow-md shadow-rose-600/20"
+        >
+          <span
+            id="headerAvatar"
+            class="w-6 h-6 rounded-full bg-white/20 overflow-hidden flex items-center justify-center text-xs font-extrabold shrink-0"
+          >K</span>
+          <span id="authBtnLabel">Daxil ol</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div id="typeTabs" class="flex flex-wrap items-center gap-1.5">
+        <button data-type="all" class="type-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white transition">Hamısı</button>
+        <button data-type="movie" class="type-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.06] text-slate-300 hover:bg-white/[0.12] transition">Filmlər</button>
+        <button data-type="series" class="type-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.06] text-slate-300 hover:bg-white/[0.12] transition">Seriallar</button>
+        <button data-type="anime" class="type-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.06] text-slate-300 hover:bg-white/[0.12] transition">Anime</button>
+        <button data-type="favorites" class="type-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.06] text-slate-300 hover:bg-white/[0.12] transition">Sevimlilər</button>
+        <button data-type="watched" class="type-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.06] text-slate-300 hover:bg-white/[0.12] transition">Baxılıb</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="year2026Btn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30 hover:bg-amber-500/25 transition"
+        >
+          2026 Buraxılışları
+        </button>
+        <select
+          id="genreSelect"
+          class="bg-white/[0.06] border border-white/10 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-200 outline-none focus:border-rose-500"
+        >
+          <option value="all">Bütün janrlar</option>
+        </select>
+        <span id="resultCount" class="text-xs text-slate-400 ml-1">0 nəticə</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
+    <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+    <div id="emptyState" class="hidden text-center py-20">
+      <p class="text-lg font-semibold text-slate-300">Heç bir nəticə tapılmadı</p>
+      <p class="text-sm text-slate-500 mt-1">Axtarış sözünü və ya filtrləri dəyişməyi yoxla.</p>
+    </div>
+  </main>
+
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#121622] border border-white/10 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="modalTitle" class="text-base font-bold text-white">Hesab</span>
+          <span id="sessionBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-300">Qonaq</span>
+        </div>
+        <button id="closeAuthModal" type="button" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <div id="authTabs" class="grid grid-cols-2 gap-1.5 bg-white/[0.05] p-1 rounded-xl">
+          <button id="tabLogin" type="button" class="py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white transition">Daxil ol</button>
+          <button id="tabRegister" type="button" class="py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">Qeydiyyat</button>
+        </div>
+
+        <form id="authForm" class="space-y-3">
+          <div id="nameFieldWrap" class="hidden">
+            <label class="block text-xs text-slate-400 mb-1">Ad Soyad</label>
+            <input id="authName" type="text" placeholder="Məsələn: Əli Məmmədov" class="w-full bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">E-poçt və ya istifadəçi adı</label>
+            <input id="authIdentifier" type="text" required placeholder="ad@mail.com və ya istifadeci" class="w-full bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Şifrə</label>
+            <input id="authPassword" type="password" required minlength="6" placeholder="Ən az 6 simvol" class="w-full bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-rose-500" />
+          </div>
+          <p id="authError" class="text-xs text-rose-400 hidden"></p>
+          <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white transition">Daxil ol</button>
+        </form>
+
+        <div id="profileSection" class="hidden space-y-5">
+          <div class="flex items-center justify-between gap-3 bg-white/[0.04] border border-white/10 rounded-xl p-3.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="profileAvatarPreview" class="w-12 h-12 rounded-full bg-rose-600/30 border border-rose-400/40 overflow-hidden flex items-center justify-center text-lg font-extrabold shrink-0">K</div>
+              <div class="min-w-0">
+                <p id="profileName" class="text-sm font-bold text-white truncate">İstifadəçi</p>
+                <p id="profileIdentifier" class="text-xs text-slate-400 truncate">@user</p>
+              </div>
+            </div>
+            <button id="logoutBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-rose-600/80 text-white transition shrink-0">Çıxış</button>
+          </div>
+
+          <div class="bg-white/[0.04] border border-white/10 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Profil şəkli</h3>
+              <label for="avatarFileInput" class="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition">
+                Qalereyadan seç
+              </label>
+              <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <div
+                id="avatarCropStage"
+                class="avatar-crop-stage relative w-28 h-28 rounded-full overflow-hidden bg-slate-900 border-2 border-rose-500/60 flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing"
+              >
+                <img id="avatarCropImage" alt="Kəsmə önizləməsi" class="hidden max-w-none select-none pointer-events-none" />
+                <span id="avatarCropInitials" class="text-2xl font-extrabold text-white">K</span>
+              </div>
+
+              <div class="flex-1 w-full space-y-2.5">
+                <div>
+                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                    <span>Yaxınlaşdırma</span>
+                    <span id="zoomLabel">1.0x</span>
+                  </div>
+                  <input id="avatarZoomRange" type="range" min="1" max="3" step="0.05" value="1" class="w-full accent-rose-500" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                      <span>Üfüqi</span>
+                      <span id="panXLabel">0%</span>
+                    </div>
+                    <input id="avatarPanXRange" type="range" min="-100" max="100" step="1" value="0" class="w-full accent-rose-500" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                      <span>Şaquli</span>
+                      <span id="panYLabel">0%</span>
+                    </div>
+                    <input id="avatarPanYRange" type="range" min="-100" max="100" step="1" value="0" class="w-full accent-rose-500" />
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                  <button id="saveAvatarBtn" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Şəkli yadda saxla</button>
+                  <button id="removeAvatarBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-200 transition">Sil</button>
+                </div>
+              </div>
+            </div>
+            <p id="avatarFeedback" class="text-xs hidden"></p>
+          </div>
+
+          <form id="changePasswordForm" class="bg-white/[0.04] border border-white/10 rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-white">Şifrəni dəyiş</h3>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Əvvəlki şifrə</label>
+              <input id="currentPasswordInput" type="password" required class="w-full bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-rose-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Yeni şifrə</label>
+                <input id="newPasswordInput" type="password" required minlength="6" class="w-full bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-rose-500" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Yeni şifrə (təkrar)</label>
+                <input id="confirmPasswordInput" type="password" required minlength="6" class="w-full bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-rose-500" />
+              </div>
+            </div>
+            <p id="passwordFeedback" class="text-xs hidden"></p>
+            <button type="submit" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition">Şifrəni yenilə</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      users: 'kinox_users_v1',
+      session: 'kinox_session_v1',
+      guestFavs: 'kinox_guest_favs_v1',
+      guestWatched: 'kinox_guest_watched_v1'
+    };
+
+    const MOVIES = [
+      // Filmlər (24 + 6 = 30)
+      { id: 'm1', title: 'Inception', type: 'movie', year: 2010, rating: 8.8, genre: 'Sci-Fi', youtubeId: 'YoHD9XEInc0', synopsis: 'Yuxuların dərinliklərində gizli ideyaları oğurlayan və ya yerləşdirən komandanın hekayəsi.' },
+      { id: 'm2', title: 'Interstellar', type: 'movie', year: 2014, rating: 8.7, genre: 'Sci-Fi', youtubeId: 'zSWdZVtXT7E', synopsis: 'Bəşəriyyətin sağ qalması üçün qurd dəliyindən keçərək yeni planet axtaran astronavtlar.' },
+      { id: 'm3', title: 'The Dark Knight', type: 'movie', year: 2008, rating: 9.0, genre: 'Action', youtubeId: 'EXeTwQWrcwY', synopsis: 'Gotham şəhərini xaosdan qorumağa çalışan Batman və Joker arasında psixoloji qarşıdurma.' },
+      { id: 'm4', title: 'Parasite', type: 'movie', year: 2019, rating: 8.5, genre: 'Thriller', youtubeId: '5xH0HfJHsaY', synopsis: 'Sosial təbəqələr arasındakı kəskin fərqi gözlənilməz dönüşlərlə göstərən Cənubi Koreya dramı.' },
+      { id: 'm5', title: 'Dune: Part Two', type: 'movie', year: 2024, rating: 8.6, genre: 'Sci-Fi', youtubeId: 'Way9Dexny3w', synopsis: 'Paul Atreides Arrakis səhrasında Fremen xalqı ilə birləşərək intiqam və azadlıq yoluna çıxır.' },
+      { id: 'm6', title: 'Oppenheimer', type: 'movie', year: 2023, rating: 8.3, genre: 'Drama', youtubeId: 'uYPbbksJxIg', synopsis: 'Atom bombasının yaradılmasında əsas rol oynayan fizik J. Robert Oppenheimer-in həyatı.' },
+      { id: 'm7', title: 'Mad Max: Fury Road', type: 'movie', year: 2015, rating: 8.1, genre: 'Action', youtubeId: 'hEJnMQG9ev8', synopsis: 'Post-apokaliptik səhrada yüksək sürətli təqib və sağ qalma mübarizəsi.' },
+      { id: 'm8', title: 'Whiplash', type: 'movie', year: 2014, rating: 8.5, genre: 'Drama', youtubeId: '7d_jQycdQGo', synopsis: 'Gənc caz nağaraçısının sərt müəllimi altında mükəmməllik axtarışı.' },
+      { id: 'm9', title: 'Blade Runner 2049', type: 'movie', year: 2017, rating: 8.0, genre: 'Sci-Fi', youtubeId: 'gCcx85zbxz4', synopsis: 'Yeni nəsil blade runner cəmiyyəti sarsıdacaq gizli bir sirrin izinə düşür.' },
+      { id: 'm10', title: 'Se7en', type: 'movie', year: 1995, rating: 8.6, genre: 'Thriller', youtubeId: 'znmZoVkCjpI', synopsis: 'İki detektiv yeddi ölümcül günaha əsaslanan seriyalı qatili axtarır.' },
+      { id: 'm11', title: 'Gladiator', type: 'movie', year: 2000, rating: 8.5, genre: 'Action', youtubeId: 'P5ieYqF1psU', synopsis: 'Xəyanətə uğramış Roma generalı arenada qladiator kimi şərəfini geri qaytarır.' },
+      { id: 'm12', title: 'The Prestige', type: 'movie', year: 2006, rating: 8.5, genre: 'Mystery', youtubeId: 'RLta sub6iE', synopsis: 'İki rəqib illüzyonistin səhnə üstünlüyü uğrunda ölümcül obsessional mübarizəsi.' },
+      { id: 'm13', title: 'Arrival', type: 'movie', year: 2016, rating: 7.9, genre: 'Sci-Fi', youtubeId: 'tFMo3UJ4B4g', synopsis: 'Dilçi alim Yerə enən yadplanetlilərin mesajını çözməyə çalışır.' },
+      { id: 'm14', title: 'Prisoners', type: 'movie', year: 2013, rating: 8.1, genre: 'Thriller', youtubeId: 'bpXfcTF6iFI', synopsis: 'Qızı itkin düşən ata polisi gözləmədən öz araşdırmasına başlayır.' },
+      { id: 'm15', title: 'The Shawshank Redemption', type: 'movie', year: 1994, rating: 9.3, genre: 'Drama', youtubeId: 'PLl99DlL6b4', synopsis: 'Haqsız yerə həbs olunan bankirin onilliklər sürən ümid və azadlıq planı.' },
+      { id: 'm16', title: 'Pulp Fiction', type: 'movie', year: 1994, rating: 8.9, genre: 'Crime', youtubeId: 's7EdQ4FqbhY', synopsis: 'Los-Anceles cinayət aləmində kəsişən qeyri-xətti hekayələr.' },
+      { id: 'm17', title: 'Fight Club', type: 'movie', year: 1999, rating: 8.8, genre: 'Drama', youtubeId: 'qtRKdVHc-cE', synopsis: 'İstehlak cəmiyyətindən bezmiş kişi gizli döyüş klubu qurur.' },
+      { id: 'm18', title: 'The Matrix', type: 'movie', year: 1999, rating: 8.7, genre: 'Sci-Fi', youtubeId: 'vKQi3bBA1y8', synopsis: 'Proqramçı reallığın simulyasiya olduğunu öyrənir və üsyana qoşulur.' },
+      { id: 'm19', title: 'Goodfellas', type: 'movie', year: 1990, rating: 8.7, genre: 'Crime', youtubeId: '2ilzda_MTI8', synopsis: 'Mafiya sıralarında yüksələn gəncin sürətli şöhrəti və çöküşü.' },
+      { id: 'm20', title: 'The Departed', type: 'movie', year: 2006, rating: 8.5, genre: 'Crime', youtubeId: 'ioo1o-9t-1s', synopsis: 'Polis və mafiya daxilindəki köstəbəklər bir-birini ifşa etməyə çalışır.' },
+      { id: 'm21', title: 'Spider-Man: Across the Spider-Verse', type: 'movie', year: 2023, rating: 8.6, genre: 'Animation', youtubeId: 'shW9i6k8cB0', synopsis: 'Miles Morales çoxlu kainatlararası qəhrəmanlarla toqquşur.' },
+      { id: 'm22', title: 'Knives Out', type: 'movie', year: 2019, rating: 7.9, genre: 'Mystery', youtubeId: 'qGqiHJTsRkQ', synopsis: 'Varlı yazıçının ölümündən sonra eksantrik detektiv ailəni sorğulayır.' },
+      { id: 'm23', title: 'Everything Everywhere All at Once', type: 'movie', year: 2022, rating: 7.8, genre: 'Sci-Fi', youtubeId: 'wxN1T1uxQ2g', synopsis: 'Çamaşırxana sahibi paralel kainatlarda taleyi xilas etməlidir.' },
+      { id: 'm24', title: 'Ford v Ferrari', type: 'movie', year: 2019, rating: 8.1, genre: 'Drama', youtubeId: 'zyYg9qTx5X8', synopsis: 'Le Mans yarışında Ferrari-ni məğlub etmək üçün birləşən mühəndis və sürücü.' },
+
+      // Seriallar (20 + 6 = 26)
+      { id: 's1', title: 'Breaking Bad', type: 'series', year: 2008, rating: 9.5, genre: 'Crime', youtubeId: 'HhesaQXLuRY', synopsis: 'Kimya müəlliminin ailəsinin gələcəyi üçün cinayət dünyasına addım atması.' },
+      { id: 's2', title: 'Dark', type: 'series', year: 2017, rating: 8.7, genre: 'Sci-Fi', youtubeId: 'rrTJ-24f68I', synopsis: 'Dörd ailənin nəsillər boyu uzanan zaman səyahəti və yoxa çıxma sirri.' },
+      { id: 's3', title: 'Severance', type: 'series', year: 2022, rating: 8.7, genre: 'Thriller', youtubeId: 'xEQP4v3sNXU', synopsis: 'İş və şəxsi xatirələri cərrahi yolla ayrılan əməkdaşların qaranlıq sirri.' },
+      { id: 's4', title: 'Chernobyl', type: 'series', year: 2019, rating: 9.3, genre: 'Drama', youtubeId: 's9APLXM9Ei8', synopsis: '1986-cı il nüvə fəlakətinin səbəbləri və fədakarlıq hekayəsi.' },
+      { id: 's5', title: 'Succession', type: 'series', year: 2018, rating: 8.9, genre: 'Drama', youtubeId: 'OzYxHQ8IDQY', synopsis: 'Qlobal media imperiyasının varisliyi uğrunda ailədaxili hakimiyyət mübarizəsi.' },
+      { id: 's6', title: 'The Bear', type: 'series', year: 2022, rating: 8.6, genre: 'Drama', youtubeId: 'yCW2F01b7jA', synopsis: 'Gənc aşpaz ailəsinin kiçik sendviç dükanını xilas etməyə çalışır.' },
+      { id: 's7', title: 'Better Call Saul', type: 'series', year: 2015, rating: 9.0, genre: 'Crime', youtubeId: 'HN4oyXksJFK', synopsis: 'Saul Goodman-ın yaranma tarixi və hüquqi dilemması.' },
+      { id: 's8', title: 'Stranger Things', type: 'series', year: 2016, rating: 8.7, genre: 'Sci-Fi', youtubeId: 'b9EkMc79ZSU', synopsis: 'Hawkins qəsəbəsində paralel ölçüdən gələn hadisələr.' },
+      { id: 's9', title: 'True Detective', type: 'series', year: 2014, rating: 8.9, genre: 'Mystery', youtubeId: 'fVQUcaO4AVE', synopsis: 'İki detektivin illər uzanan qaranlıq cinayət istintaqı.' },
+      { id: 's10', title: 'Fargo', type: 'series', year: 2014, rating: 8.9, genre: 'Crime', youtubeId: 'gKs8ciW2H64', synopsis: 'Qarlı şimal şəhərlərində qara yumor və cinayət antologiyası.' },
+      { id: 's11', title: 'The Last of Us', type: 'series', year: 2023, rating: 8.7, genre: 'Drama', youtubeId: 'uLtkt8BonwM', synopsis: 'Pandemiya sonrası dünyada sağ qalanların çətin səyahəti.' },
+      { id: 's12', title: 'Andor', type: 'series', year: 2022, rating: 8.4, genre: 'Sci-Fi', youtubeId: 'cKOegOS519M', synopsis: 'Üsyan hərəkatının ilk gizli addımları və casusluq gərginliyi.' },
+      { id: 's13', title: 'Sherlock', type: 'series', year: 2010, rating: 9.1, genre: 'Mystery', youtubeId: 'IrBK8Diamond', synopsis: 'Müasir Londonda detektiv Sherlock Holmes və Dr. Watson.' },
+      { id: 's14', title: 'Mr. Robot', type: 'series', year: 2015, rating: 8.5, genre: 'Thriller', youtubeId: 'xIBiJ_SzJTA', synopsis: 'Kibertəhlükəsizlik mühəndisi korporasiyalara qarşı rəqəmsal inqilaba qoşulur.' },
+      { id: 's15', title: 'Mindhunter', type: 'series', year: 2017, rating: 8.6, genre: 'Crime', youtubeId: '7gZCfRD_zWE', synopsis: 'FBI agentləri davranış profilaktikasının əsasını qoyur.' },
+      { id: 's16', title: 'The Wire', type: 'series', year: 2002, rating: 9.3, genre: 'Crime', youtubeId: '9qK-h_BFQ-o', synopsis: 'Baltimor şəhərində polis, küçə və siyasətin real anatomiyası.' },
+      { id: 's17', title: 'The Sopranos', type: 'series', year: 1999, rating: 9.2, genre: 'Crime', youtubeId: 'KMx4iFcozK8', synopsis: 'Nyu-Cersi mafiya bossunun ailə və psixoterapiya həyatı.' },
+      { id: 's18', title: 'Silo', type: 'series', year: 2023, rating: 8.1, genre: 'Sci-Fi', youtubeId: '8WbiN4S2q-I', synopsis: 'Yeraltı bunkerdə yaşayan insanlar xarici dünyanın həqiqətini axtarır.' },
+      { id: 's19', title: 'Shogun', type: 'series', year: 2024, rating: 8.6, genre: 'Drama', youtubeId: 'yAN5mq4b30o', synopsis: 'Feodal Yaponiyada siyasi ittifaqlar və mədəni toqquşma.' },
+      { id: 's20', title: 'Peaky Blinders', type: 'series', year: 2013, rating: 8.8, genre: 'Crime', youtubeId: 'oVzVdvGIC7U', synopsis: 'Birmingemdə Shelby ailəsinin küçədən hakimiyyətə yüksəlişi.' },
+
+      // Anime (24 + 6 = 30)
+      { id: 'a1', title: 'Attack on Titan', type: 'anime', year: 2013, rating: 9.1, genre: 'Action', youtubeId: 'LHUSb1q80_E', synopsis: 'Divarlar arxasında yaşayan insanlar nəhəng Titanlara qarşı mübarizə aparır.' },
+      { id: 'a2', title: 'Death Note', type: 'anime', year: 2006, rating: 8.9, genre: 'Mystery', youtubeId: 'nlR-RhX6r-c', synopsis: 'Adı yazılan şəxsin öldüyü dəftəri tapan gəncin ədalət oyunu.' },
+      { id: 'a3', title: 'Demon Slayer: Kimetsu no Yaiba', type: 'anime', year: 2019, rating: 8.6, genre: 'Action', youtubeId: 'VQGTrjczIMc', synopsis: 'Ailəsi qətlə yetirilən Tanjiro bacısını sağaltmaq üçün iblis ovçusu olur.' },
+      { id: 'a4', title: 'Steins;Gate', type: 'anime', year: 2011, rating: 8.8, genre: 'Sci-Fi', youtubeId: '277HHOMx2A8', synopsis: 'Mikrodalğalı soba ilə keçmişə mesaj göndərən tələbələrin dramı.' },
+      { id: 'a5', title: 'Spy x Family', type: 'anime', year: 2022, rating: 8.3, genre: 'Comedy', youtubeId: 'ofXigq9aIho', synopsis: 'Casus, sui-qəsdçi və telepat qızdan ibarət saxta ailə.' },
+      { id: 'a6', title: 'Violet Evergarden', type: 'anime', year: 2018, rating: 8.5, genre: 'Drama', youtubeId: '0Cze73Uf-o8', synopsis: 'Müharibədən sonra məktub yazan qızın duyğuları anlama səyahəti.' },
+      { id: 'a7', title: 'Jujutsu Kaisen', type: 'anime', year: 2020, rating: 8.6, genre: 'Action', youtubeId: 'ynjl1Wux3zQ', synopsis: 'Lənətlərlə mübarizə aparan gizli məktəb və Yuji Itadori.' },
+      { id: 'a8', title: 'Naruto', type: 'anime', year: 2002, rating: 8.4, genre: 'Action', youtubeId: 'j2hiC9_5E_w', synopsis: 'Hokage olmaq arzusunda olan gənc ninjanın yolu.' },
+      { id: 'a9', title: 'Fullmetal Alchemist: Brotherhood', type: 'anime', year: 2009, rating: 9.1, genre: 'Adventure', youtubeId: '--IcmZFrame', synopsis: 'İki qardaş fəlsəfə daşını axtararaq bədənlərini geri qaytarmağa çalışır.' },
+      { id: 'a10', title: 'Chainsaw Man', type: 'anime', year: 2022, rating: 8.4, genre: 'Action', youtubeId: 'l96zmDlWCBk', synopsis: 'Denji iblis ovçuları dəstəsinə qoşularaq yeni həyat qazanır.' },
+      { id: 'a11', title: 'One Piece', type: 'anime', year: 1999, rating: 9.0, genre: 'Adventure', youtubeId: 'MCb13инг-00', synopsis: 'Luffy və komandası əfsanəvi One Piece xəzinəsini axtarır.' },
+      { id: 'a12', title: 'Cowboy Bebop', type: 'anime', year: 1998, rating: 8.9, genre: 'Sci-Fi', youtubeId: 'qqbw4-n3_m4', synopsis: 'Kosmosda mükafat ovçularının caz dolu macəraları.' },
+      { id: 'a13', title: 'Spirited Away', type: 'anime', year: 2001, rating: 8.6, genre: 'Animation', youtubeId: 'ByXuk9QqQkk', synopsis: 'Ruhlar aləminə düşən Chihiro valideynlərini xilas etməlidir.' },
+      { id: 'a14', title: 'Hunter x Hunter', type: 'anime', year: 2011, rating: 9.0, genre: 'Adventure', youtubeId: 'd6kBeFdWima', synopsis: 'Gon atasını tapmaq üçün çətin Hunter imtahanına girir.' },
+      { id: 'a15', title: 'Mob Psycho 100', type: 'anime', year: 2016, rating: 8.6, genre: 'Comedy', youtubeId: 'nTze7vStuboM', synopsis: 'Güclü psixik qabiliyyətə malik məktəblinin normal həyat istəyi.' },
+      { id: 'a16', title: 'Vinland Saga', type: 'anime', year: 2019, rating: 8.8, genre: 'Adventure', youtubeId: 'w5tdDE7w3-0', synopsis: 'Vikinq dövründə intiqamdan əsl azadlığa uzanan hekayə.' },
+      { id: 'a17', title: 'Monster', type: 'anime', year: 2004, rating: 8.7, genre: 'Mystery', youtubeId: '9aS-u1p0v6g', synopsis: 'Həkimin xilas etdiyi uşağın illər sonra qatilə çevrilməsi.' },
+      { id: 'a18', title: 'Code Geass', type: 'anime', year: 2006, rating: 8.7, genre: 'Sci-Fi', youtubeId: 'v-AGjx0N24U', synopsis: 'İmperiyaya qarşı üsyan qaldıran strateq Lelouch.' },
+      { id: 'a19', title: 'Your Name', type: 'anime', year: 2016, rating: 8.4, genre: 'Animation', youtubeId: 'xU47nhruN-Q', synopsis: 'Bədənləri dəyişən iki gəncin zamanı aşan görüşü.' },
+      { id: 'a20', title: 'Frieren: Beyond Journey’s End', type: 'anime', year: 2023, rating: 8.9, genre: 'Adventure', youtubeId: 'Iwr1aSnYxVq', synopsis: 'Elf sehrbazın keçmiş yoldaşlarının izi ilə səyahəti.' },
+      { id: 'a21', title: 'Cyberpunk: Edgerunners', type: 'anime', year: 2022, rating: 8.3, genre: 'Sci-Fi', youtubeId: 'JtqIas3bYhg', synopsis: 'Night City-də muzdlu kimi yaşamağa çalışan gənc.' },
+      { id: 'a22', title: 'Haikyu!!', type: 'anime', year: 2014, rating: 8.7, genre: 'Drama', youtubeId: 'JOGp2c7-NKc', synopsis: 'Voleybol meydançasında zirvəyə can atan komanda.' },
+      { id: 'a23', title: 'Bleach: Thousand-Year Blood War', type: 'anime', year: 2022, rating: 9.0, genre: 'Action', youtubeId: '78WIYzX_UYQ', synopsis: 'Soul Society və Quincy arasında son böyük müharibə.' },
+      { id: 'a24', title: 'Princess Mononoke', type: 'anime', year: 1997, rating: 8.3, genre: 'Animation', youtubeId: '4OiMOHRDs14', synopsis: 'Təbiət ruhları və sənaye şəhəri arasındakı münaqişə.' },
+
+      // 2026 buraxılışları (Film 6, Serial 6, Anime 6)
+      { id: 'm25', title: 'Project Hail Mary', type: 'movie', year: 2026, rating: 8.2, genre: 'Sci-Fi', youtubeUrl: 'https://www.youtube.com/results?search_query=Project+Hail+Mary+2026+trailer', synopsis: 'Yaddaşını itirmiş astronavt təkbaşına Günəşi xilas etməlidir.' },
+      { id: 'm26', title: 'The Odyssey', type: 'movie', year: 2026, rating: 8.5, genre: 'Adventure', youtubeUrl: 'https://www.youtube.com/results?search_query=The+Odyssey+2026+trailer', synopsis: 'Homerosun əfsanəvi dəniz səyahətinin epik ekranlaşdırılması.' },
+      { id: 'm27', title: 'Avengers: Doomsday', type: 'movie', year: 2026, rating: 8.4, genre: 'Action', youtubeUrl: 'https://www.youtube.com/results?search_query=Avengers+Doomsday+2026+trailer', synopsis: 'Qəhrəmanlar yeni kosmik təhlükəyə qarşı birləşir.' },
+      { id: 'm28', title: 'Dune: Messiah', type: 'movie', year: 2026, rating: 8.6, genre: 'Sci-Fi', youtubeUrl: 'https://www.youtube.com/results?search_query=Dune+Messiah+2026+trailer', synopsis: 'İmperatorluq taxtında oturan Paul Atreides-in siyasi sınaqları.' },
+      { id: 'm29', title: 'Toy Story 5', type: 'movie', year: 2026, rating: 7.9, genre: 'Animation', youtubeUrl: 'https://www.youtube.com/results?search_query=Toy+Story+5+2026+trailer', synopsis: 'Oyuncaqlar texnologiya əsrində yeni nəsillə üz-üzə gəlir.' },
+      { id: 'm30', title: 'The Batman Part II', type: 'movie', year: 2026, rating: 8.3, genre: 'Crime', youtubeUrl: 'https://www.youtube.com/results?search_query=The+Batman+Part+II+2026+trailer', synopsis: 'Gotham-da yeni cinayət dalğası və korrupsiya araşdırması.' },
+
+      { id: 's21', title: 'House of the Dragon (Season 3)', type: 'series', year: 2026, rating: 8.5, genre: 'Drama', youtubeUrl: 'https://www.youtube.com/results?search_query=House+of+the+Dragon+Season+3+trailer', synopsis: 'Targaryen vətəndaş müharibəsinin ən kəskin mərhələsi.' },
+      { id: 's22', title: 'Euphoria (Season 3)', type: 'series', year: 2026, rating: 8.0, genre: 'Drama', youtubeUrl: 'https://www.youtube.com/results?search_query=Euphoria+Season+3+trailer', synopsis: 'Personajların yetkinlik dövründəki yeni seçimləri.' },
+      { id: 's23', title: 'The Boys (Season 5)', type: 'series', year: 2026, rating: 8.4, genre: 'Action', youtubeUrl: 'https://www.youtube.com/results?search_query=The+Boys+Season+5+trailer', synopsis: 'Superqəhrəman korporasiyasına qarşı son qarşıdurma.' },
+      { id: 's24', title: 'Daredevil: Born Again (Season 2)', type: 'series', year: 2026, rating: 8.3, genre: 'Action', youtubeUrl: 'https://www.youtube.com/results?search_query=Daredevil+Born+Again+Season+2+trailer', synopsis: 'Matt Murdock Hell’s Kitchen-də ədalət uğrunda mübarizəni davam etdirir.' },
+      { id: 's25', title: 'Fallout (Season 2)', type: 'series', year: 2026, rating: 8.4, genre: 'Sci-Fi', youtubeUrl: 'https://www.youtube.com/results?search_query=Fallout+Season+2+trailer', synopsis: 'New Vegas istiqamətində yeni fraksiyalar və sirlər.' },
+      { id: 's26', title: 'One Piece (Live Action Season 2)', type: 'series', year: 2026, rating: 8.2, genre: 'Adventure', youtubeUrl: 'https://www.youtube.com/results?search_query=One+Piece+Season+2+Netflix+trailer', synopsis: 'Grand Line səyahəti və yeni düşmənlər.' },
+
+      { id: 'a25', title: 'Jujutsu Kaisen: Culling Game Part 2', type: 'anime', year: 2026, rating: 8.8, genre: 'Action', youtubeUrl: 'https://www.youtube.com/results?search_query=Jujutsu+Kaisen+Culling+Game+trailer', synopsis: 'Ölümcül oyunda yeni ittifaqlar və döyüşlər.' },
+      { id: 'a26', title: 'Chainsaw Man: Reze Arc', type: 'anime', year: 2026, rating: 8.7, genre: 'Action', youtubeUrl: 'https://www.youtube.com/results?search_query=Chainsaw+Man+Reze+Arc+trailer', synopsis: 'Denji-nin həyatını dəyişən sirli görüş.' },
+      { id: 'a27', title: 'Hell’s Paradise (Season 2)', type: 'anime', year: 2026, rating: 8.4, genre: 'Action', youtubeUrl: 'https://www.youtube.com/results?search_query=Hells+Paradise+Season+2+trailer', synopsis: 'Ölümsüzlük adasında sağ qalma mübarizəsi davam edir.' },
+      { id: 'a28', title: 'Frieren: Beyond Journey’s End (Season 2)', type: 'anime', year: 2026, rating: 9.0, genre: 'Adventure', youtubeUrl: 'https://www.youtube.com/results?search_query=Frieren+Season+2+trailer', synopsis: 'Şimal torpaqlarına doğru yeni macəra.' },
+      { id: 'a29', title: 'Solo Leveling (Season 3)', type: 'anime', year: 2026, rating: 8.8, genre: 'Action', youtubeUrl: 'https://www.youtube.com/results?search_query=Solo+Leveling+Season+3+trailer', synopsis: 'Sung Jinwoo kölgə ordusunu daha da gücləndirir.' },
+      { id: 'a30', title: 'Sakamoto Days (Part 2)', type: 'anime', year: 2026, rating: 8.2, genre: 'Comedy', youtubeUrl: 'https://www.youtube.com/results?search_query=Sakamoto+Days+Part+2+trailer', synopsis: 'Keçmiş qatilin ailəsini qorumaq üçün komik döyüşləri.' }
+    ];
+
+    const state = {
+      type: 'all',
+      genre: 'all',
+      only2026: false,
+      search: '',
+      authMode: 'login',
+      users: [],
+      sessionId: null,
+      favorites: new Set(),
+      watched: new Set(),
+      avatarDraft: {
+        active: false,
+        dataUrl: '',
+        naturalWidth: 0,
+        naturalHeight: 0,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        startPanX: 0,
+        startPanY: 0
+      }
+    };
+
+    const gridEl = document.getElementById('grid');
+    const emptyStateEl = document.getElementById('emptyState');
+    const resultCountEl = document.getElementById('resultCount');
+    const searchInputEl = document.getElementById('searchInput');
+    const genreSelectEl = document.getElementById('genreSelect');
+    const year2026BtnEl = document.getElementById('year2026Btn');
+    const favCountEl = document.getElementById('favCount');
+    const watchedCountEl = document.getElementById('watchedCount');
+    const headerAvatarEl = document.getElementById('headerAvatar');
+    const authBtnLabelEl = document.getElementById('authBtnLabel');
+    const authModalEl = document.getElementById('authModal');
+    const closeAuthModalEl = document.getElementById('closeAuthModal');
+    const authTabsEl = document.getElementById('authTabs');
+    const tabLoginEl = document.getElementById('tabLogin');
+    const tabRegisterEl = document.getElementById('tabRegister');
+    const nameFieldWrapEl = document.getElementById('nameFieldWrap');
+    const authFormEl = document.getElementById('authForm');
+    const authNameEl = document.getElementById('authName');
+    const authIdentifierEl = document.getElementById('authIdentifier');
+    const authPasswordEl = document.getElementById('authPassword');
+    const authErrorEl = document.getElementById('authError');
+    const authSubmitBtnEl = document.getElementById('authSubmitBtn');
+    const profileSectionEl = document.getElementById('profileSection');
+    const sessionBadgeEl = document.getElementById('sessionBadge');
+    const profileAvatarPreviewEl = document.getElementById('profileAvatarPreview');
+    const profileNameEl = document.getElementById('profileName');
+    const profileIdentifierEl = document.getElementById('profileIdentifier');
+    const logoutBtnEl = document.getElementById('logoutBtn');
+    const avatarFileInputEl = document.getElementById('avatarFileInput');
+    const avatarCropStageEl = document.getElementById('avatarCropStage');
+    const avatarCropImageEl = document.getElementById('avatarCropImage');
+    const avatarCropInitialsEl = document.getElementById('avatarCropInitials');
+    const avatarZoomRangeEl = document.getElementById('avatarZoomRange');
+    const avatarPanXRangeEl = document.getElementById('avatarPanXRange');
+    const avatarPanYRangeEl = document.getElementById('avatarPanYRange');
+    const zoomLabelEl = document.getElementById('zoomLabel');
+    const panXLabelEl = document.getElementById('panXLabel');
+    const panYLabelEl = document.getElementById('panYLabel');
+    const saveAvatarBtnEl = document.getElementById('saveAvatarBtn');
+    const removeAvatarBtnEl = document.getElementById('removeAvatarBtn');
+    const avatarFeedbackEl = document.getElementById('avatarFeedback');
+    const changePasswordFormEl = document.getElementById('changePasswordForm');
+    const currentPasswordInputEl = document.getElementById('currentPasswordInput');
+    const newPasswordInputEl = document.getElementById('newPasswordInput');
+    const confirmPasswordInputEl = document.getElementById('confirmPasswordInput');
+    const passwordFeedbackEl = document.getElementById('passwordFeedback');
+
+    function safeJsonParse(raw, fallback) {
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function generateSalt() {
+      const arr = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function fallbackHash(input) {
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < input.length; i++) {
+        const c = input.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= c + i;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    async function hashPassword(password, salt) {
+      const payload = `${salt}:${password}`;
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const enc = new TextEncoder().encode(payload);
+          const digest = await window.crypto.subtle.digest('SHA-256', enc);
+          return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+        } catch {
+          return fallbackHash(payload);
+        }
+      }
+      return fallbackHash(payload);
+    }
+
+    async function verifyStoredPassword(user, candidatePassword) {
+      if (!user || !user.passwordHash || !user.passwordSalt) return false;
+      const computed = await hashPassword(candidatePassword, user.passwordSalt);
+      return computed === user.passwordHash;
+    }
+
+    function getCurrentUser() {
+      if (!state.sessionId) return null;
+      return state.users.find(u => u.id === state.sessionId) || null;
+    }
+
+    function persistUsers() {
+      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(state.users));
+    }
+
+    function loadUserLists() {
+      const user = getCurrentUser();
+      if (user) {
+        state.favorites = new Set(Array.isArray(user.favorites) ? user.favorites : []);
+        state.watched = new Set(Array.isArray(user.watched) ? user.watched : []);
+      } else {
+        const gFav = safeJsonParse(localStorage.getItem(STORAGE_KEYS.guestFavs), []);
+        const gWat = safeJsonParse(localStorage.getItem(STORAGE_KEYS.guestWatched), []);
+        state.favorites = new Set(Array.isArray(gFav) ? gFav : []);
+        state.watched = new Set(Array.isArray(gWat) ? gWat : []);
+      }
+    }
+
+    function saveUserLists() {
+      const user = getCurrentUser();
+      if (user) {
+        user.favorites = Array.from(state.favorites);
+        user.watched = Array.from(state.watched);
+        persistUsers();
+      } else {
+        localStorage.setItem(STORAGE_KEYS.guestFavs, JSON.stringify(Array.from(state.favorites)));
+        localStorage.setItem(STORAGE_KEYS.guestWatched, JSON.stringify(Array.from(state.watched)));
+      }
+    }
+
+    function getTrailerUrl(item) {
+      if (item.youtubeUrl) return item.youtubeUrl;
+      if (item.youtubeId) return `https://www.youtube.com/watch?v=${item.youtubeId}`;
+      return `https://www.youtube.com/results?search_query=${encodeURIComponent(item.title + ' trailer')}`;
+    }
+
+    function openTrailerOnYouTube(item) {
+      if (!item) return;
+      const url = getTrailerUrl(item);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderAvatarContent(containerEl, user, sizeClass = 'text-lg') {
+      if (!containerEl) return;
+      containerEl.innerHTML = '';
+      const initial = (user?.name || user?.identifier || 'K').trim().charAt(0).toUpperCase();
+      if (user?.avatarDataUrl) {
+        const img = document.createElement('img');
+        img.src = user.avatarDataUrl;
+        img.alt = `${user.name || user.identifier || 'İstifadəçi'} profil şəkli`;
+        img.className = 'w-full h-full object-cover';
+        img.onerror = () => {
+          img.remove();
+          const span = document.createElement('span');
+          span.className = `${sizeClass} font-extrabold`;
+          span.textContent = initial;
+          containerEl.appendChild(span);
+        };
+        containerEl.appendChild(img);
+        return;
+      }
+      const span = document.createElement('span');
+      span.className = `${sizeClass} font-extrabold`;
+      span.textContent = initial;
+      containerEl.appendChild(span);
+    }
+
+    function showAvatarFeedback(message, isError = true) {
+      avatarFeedbackEl.textContent = message;
+      avatarFeedbackEl.className = `text-xs ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
+      avatarFeedbackEl.classList.remove('hidden');
+    }
+
+    function showPasswordFeedback(message, isError = true) {
+      passwordFeedbackEl.textContent = message;
+      passwordFeedbackEl.className = `text-xs ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
+      passwordFeedbackEl.classList.remove('hidden');
+    }
+
+    function resetAvatarDraftFromUser(user) {
+      state.avatarDraft = {
+        active: false,
+        dataUrl: user?.avatarDataUrl || '',
+        naturalWidth: 0,
+        naturalHeight: 0,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        startPanX: 0,
+        startPanY: 0
+      };
+      avatarZoomRangeEl.value = '1';
+      avatarPanXRangeEl.value = '0';
+      avatarPanYRangeEl.value = '0';
+      avatarFileInputEl.value = '';
+      avatarFeedbackEl.classList.add('hidden');
+      syncAvatarCropPreview();
+    }
+
+    function computeCoverLayout(stageSize, natW, natH, zoom, panX, panY) {
+      const baseScale = Math.max(stageSize / Math.max(1, natW), stageSize / Math.max(1, natH));
+      const scale = baseScale * zoom;
+      const drawW = natW * scale;
+      const drawH = natH * scale;
+      const maxOffsetX = Math.max(0, (drawW - stageSize) / 2);
+      const maxOffsetY = Math.max(0, (drawH - stageSize) / 2);
+      const offsetX = (panX / 100) * maxOffsetX;
+      const offsetY = (panY / 100) * maxOffsetY;
+      const left = (stageSize - drawW) / 2 + offsetX;
+      const top = (stageSize - drawH) / 2 + offsetY;
+      return { drawW, drawH, left, top };
+    }
+
+    function syncAvatarCropPreview() {
+      const user = getCurrentUser();
+      const draft = state.avatarDraft;
+      const initial = (user?.name || user?.identifier || 'K').trim().charAt(0).toUpperCase();
+      avatarCropInitialsEl.textContent = initial;
+
+      zoomLabelEl.textContent = `${Number(draft.zoom).toFixed(2).replace(/\.00$/, '.0')}x`;
+      panXLabelEl.textContent = `${Math.round(draft.panX)}%`;
+      panYLabelEl.textContent = `${Math.round(draft.panY)}%`;
+
+      const activeSrc = draft.active ? draft.dataUrl : (user?.avatarDataUrl || '');
+      if (!activeSrc) {
+        avatarCropImageEl.classList.add('hidden');
+        avatarCropImageEl.removeAttribute('src');
+        avatarCropInitialsEl.classList.remove('hidden');
+        return;
+      }
+
+      avatarCropInitialsEl.classList.add('hidden');
+      avatarCropImageEl.classList.remove('hidden');
+      if (avatarCropImageEl.src !== activeSrc) {
+        avatarCropImageEl.src = activeSrc;
+      }
+
+      const stageSize = avatarCropStageEl.clientWidth || 112;
+      const natW = draft.active && draft.naturalWidth ? draft.naturalWidth : stageSize;
+      const natH = draft.active && draft.naturalHeight ? draft.naturalHeight : stageSize;
+      const { drawW, drawH, left, top } = computeCoverLayout(
+        stageSize,
+        natW,
+        natH,
+        draft.zoom,
+        draft.panX,
+        draft.panY
+      );
+      avatarCropImageEl.style.width = `${drawW}px`;
+      avatarCropImageEl.style.height = `${drawH}px`;
+      avatarCropImageEl.style.left = `${left}px`;
+      avatarCropImageEl.style.top = `${top}px`;
+      avatarCropImageEl.style.position = 'absolute';
+    }
+
+    function syncHeaderAndModal() {
+      const user = getCurrentUser();
+      favCountEl.textContent = String(state.favorites.size);
+      watchedCountEl.textContent = String(state.watched.size);
+
+      if (user) {
+        authBtnLabelEl.textContent = user.name || user.identifier;
+        renderAvatarContent(headerAvatarEl, user, 'text-xs');
+        sessionBadgeEl.textContent = 'Daxil olunub';
+        sessionBadgeEl.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+        authTabsEl.classList.add('hidden');
+        authFormEl.classList.add('hidden');
+        profileSectionEl.classList.remove('hidden');
+        profileNameEl.textContent = user.name || user.identifier;
+        profileIdentifierEl.textContent = user.identifier;
+        renderAvatarContent(profileAvatarPreviewEl, user, 'text-lg');
+        resetAvatarDraftFromUser(user);
+      } else {
+        authBtnLabelEl.textContent = 'Daxil ol';
+        headerAvatarEl.innerHTML = '<span class="text-xs font-extrabold">K</span>';
+        sessionBadgeEl.textContent = 'Qonaq';
+        sessionBadgeEl.className = 'text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-300';
+        authTabsEl.classList.remove('hidden');
+        authFormEl.classList.remove('hidden');
+        profileSectionEl.classList.add('hidden');
+        setAuthMode(state.authMode);
+      }
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      authErrorEl.classList.add('hidden');
+      const isRegister = mode === 'register';
+      nameFieldWrapEl.classList.toggle('hidden', !isRegister);
+      authSubmitBtnEl.textContent = isRegister ? 'Qeydiyyatdan keç' : 'Daxil ol';
+      tabLoginEl.className = `py-2 rounded-lg text-xs font-semibold transition ${!isRegister ? 'bg-rose-600 text-white' : 'text-slate-300 hover:text-white'}`;
+      tabRegisterEl.className = `py-2 rounded-lg text-xs font-semibold transition ${isRegister ? 'bg-rose-600 text-white' : 'text-slate-300 hover:text-white'}`;
+    }
+
+    function openAuthModal() {
+      changePasswordFormEl.reset();
+      passwordFeedbackEl.classList.add('hidden');
+      authErrorEl.classList.add('hidden');
+      syncHeaderAndModal();
+      authModalEl.classList.remove('hidden');
+      authModalEl.classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      authModalEl.classList.add('hidden');
+      authModalEl.classList.remove('flex');
+      changePasswordFormEl.reset();
+      passwordFeedbackEl.classList.add('hidden');
+      resetAvatarDraftFromUser(getCurrentUser());
+    }
+
+    function populateGenres() {
+      const genres = Array.from(new Set(MOVIES.map(m => m.genre))).sort();
+      for (const g of genres) {
+        const opt = document.createElement('option');
+        opt.value = g;
+        opt.textContent = g;
+        genreSelectEl.appendChild(opt);
+      }
+    }
+
+    function getFilteredMovies() {
+      const q = state.search.trim().toLowerCase();
+      return MOVIES.filter(item => {
+        if (state.type === 'movie' && item.type !== 'movie') return false;
+        if (state.type === 'series' && item.type !== 'series') return false;
+        if (state.type === 'anime' && item.type !== 'anime') return false;
+        if (state.type === 'favorites' && !state.favorites.has(item.id)) return false;
+        if (state.type === 'watched' && !state.watched.has(item.id)) return false;
+        if (state.only2026 && item.year !== 2026) return false;
+        if (state.genre !== 'all' && item.genre !== state.genre) return false;
+
+        if (!q) return true;
+        const typeWords = {
+          movie: 'film movie kino',
+          series: 'serial series tv',
+          anime: 'anime manga'
+        }[item.type] || '';
+        const isWatched = state.watched.has(item.id);
+        const statusWords = isWatched ? 'baxilib baxıldı watched seen' : '';
+        const yearWords = item.year === 2026 ? '2026 yeni new' : String(item.year);
+        const hay = `${item.title} ${item.genre} ${item.synopsis} ${typeWords} ${statusWords} ${yearWords}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function typeBadge(type) {
+      if (type === 'movie') return '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30">Film</span>';
+      if (type === 'series') return '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-violet-500/20 text-violet-300 border border-violet-400/30">Serial</span>';
+      return '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Anime</span>';
+    }
+
+    function renderGrid() {
+      const items = getFilteredMovies();
+      resultCountEl.textContent = `${items.length} nəticə`;
+      gridEl.innerHTML = '';
+
+      if (items.length === 0) {
+        emptyStateEl.classList.remove('hidden');
+        return;
+      }
+      emptyStateEl.classList.add('hidden');
+
+      const frag = document.createDocumentFragment();
+      for (const item of items) {
+        const isFav = state.favorites.has(item.id);
+        const isWatched = state.watched.has(item.id);
+
+        const card = document.createElement('article');
+        card.className = `group rounded-2xl bg-[#121622] border border-white/10 hover:border-rose-500/50 p-4 flex flex-col justify-between transition shadow-lg ${isWatched ? 'opacity-80' : ''}`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${typeBadge(item.type)}
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.06] text-slate-300">${item.year}</span>
+                ${isWatched ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">✓ Baxıldı</span>' : ''}
+              </div>
+              <span class="text-xs font-bold text-amber-400 shrink-0">★ ${item.rating.toFixed(1)}</span>
+            </div>
+
+            <h2 class="text-base font-bold text-white group-hover:text-rose-400 transition leading-snug cursor-pointer" data-open-trailer="${item.id}">${item.title}</h2>
+            <p class="text-xs text-slate-400 mt-1">${item.genre}</p>
+            <p class="text-xs text-slate-300/90 mt-2.5 line-clamp-2 leading-relaxed">${item.synopsis}</p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              data-open-trailer="${item.id}"
+              class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-white/[0.07] hover:bg-rose-600 text-white transition text-center"
+            >
+              YouTube Treyler ↗
+            </button>
+            <button
+              type="button"
+              data-toggle-watched="${item.id}"
+              title="Baxılıb kimi qeyd et"
+              class="px-2.5 py-2 rounded-xl text-xs font-semibold border transition ${isWatched ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' : 'bg-white/[0.05] text-slate-300 border-white/10 hover:bg-white/[0.12]'}"
+            >
+              ${isWatched ? 'Baxıldı' : 'Baxılıb'}
+            </button>
+            <button
+              type="button"
+              data-toggle-fav="${item.id}"
+              title="Sevimlilərə əlavə et"
+              class="px-2.5 py-2 rounded-xl text-sm border transition ${isFav ? 'bg-rose-500/20 text-rose-400 border-rose-500/40' : 'bg-white/[0.05] text-slate-400 border-white/10 hover:text-rose-400'}"
+            >
+              ${isFav ? '♥' : '♡'}
+            </button>
+          </div>
+        `;
+        frag.appendChild(card);
+      }
+      gridEl.appendChild(frag);
+    }
+
+    function syncTypeTabs() {
+      document.querySelectorAll('.type-tab').forEach(btn => {
+        const active = btn.dataset.type === state.type;
+        btn.className = `type-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${active ? 'bg-rose-600 text-white' : 'bg-white/[0.06] text-slate-300 hover:bg-white/[0.12]'}`;
+      });
+      year2026BtnEl.className = state.only2026
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30 hover:bg-amber-500/25 transition';
+    }
+
+    // Hadisələr
+    searchInputEl.addEventListener('input', e => {
+      state.search = e.target.value;
+      renderGrid();
+    });
+
+    genreSelectEl.addEventListener('change', e => {
+      state.genre = e.target.value;
+      renderGrid();
+    });
+
+    year2026BtnEl.addEventListener('click', () => {
+      state.only2026 = !state.only2026;
+      syncTypeTabs();
+      renderGrid();
+    });
+
+    document.querySelectorAll('.type-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.type = btn.dataset.type;
+        syncTypeTabs();
+        renderGrid();
+      });
+    });
+
+    document.getElementById('favFilterBtn').addEventListener('click', () => {
+      state.type = state.type === 'favorites' ? 'all' : 'favorites';
+      syncTypeTabs();
+      renderGrid();
+    });
+
+    document.getElementById('watchedFilterBtn').addEventListener('click', () => {
+      state.type = state.type === 'watched' ? 'all' : 'watched';
+      syncTypeTabs();
+      renderGrid();
+    });
+
+    gridEl.addEventListener('click', e => {
+      const trailerBtn = e.target.closest('[data-open-trailer]');
+      if (trailerBtn) {
+        const item = MOVIES.find(m => m.id === trailerBtn.dataset.openTrailer);
+        openTrailerOnYouTube(item);
+        return;
+      }
+
+      const favBtn = e.target.closest('[data-toggle-fav]');
+      if (favBtn) {
+        const id = favBtn.dataset.toggleFav;
+        if (state.favorites.has(id)) state.favorites.delete(id);
+        else state.favorites.add(id);
+        saveUserLists();
+        syncHeaderAndModal();
+        renderGrid();
+        return;
+      }
+
+      const watBtn = e.target.closest('[data-toggle-watched]');
+      if (watBtn) {
+        const id = watBtn.dataset.toggleWatched;
+        if (state.watched.has(id)) state.watched.delete(id);
+        else state.watched.add(id);
+        saveUserLists();
+        syncHeaderAndModal();
+        renderGrid();
+      }
+    });
+
+    document.getElementById('authTriggerBtn').addEventListener('click', openAuthModal);
+    closeAuthModalEl.addEventListener('click', closeAuthModal);
+    authModalEl.addEventListener('click', e => {
+      if (e.target === authModalEl) closeAuthModal();
+    });
+
+    tabLoginEl.addEventListener('click', () => setAuthMode('login'));
+    tabRegisterEl.addEventListener('click', () => setAuthMode('register'));
+
+    authFormEl.addEventListener('submit', async e => {
+      e.preventDefault();
+      authErrorEl.classList.add('hidden');
+      const identifier = authIdentifierEl.value.trim().toLowerCase();
+      const password = authPasswordEl.value;
+
+      if (password.length < 6) {
+        authErrorEl.textContent = 'Şifrə ən azı 6 simvol olmalıdır.';
+        authErrorEl.classList.remove('hidden');
+        return;
+      }
+
+      if (state.authMode === 'register') {
+        if (state.users.some(u => u.identifier.toLowerCase() === identifier)) {
+          authErrorEl.textContent = 'Bu e-poçt və ya istifadəçi adı artıq mövcuddur.';
+          authErrorEl.classList.remove('hidden');
+          return;
+        }
+        const salt = generateSalt();
+        const passwordHash = await hashPassword(password, salt);
+        const guestFavs = safeJsonParse(localStorage.getItem(STORAGE_KEYS.guestFavs), []);
+        const guestWatched = safeJsonParse(localStorage.getItem(STORAGE_KEYS.guestWatched), []);
+        const newUser = {
+          id: `u_${Date.now()}`,
+          name: authNameEl.value.trim() || identifier,
+          identifier,
+          passwordSalt: salt,
+          passwordHash,
+          avatarDataUrl: '',
+          favorites: Array.isArray(guestFavs) ? guestFavs : [],
+          watched: Array.isArray(guestWatched) ? guestWatched : []
+        };
+        state.users.push(newUser);
+        state.sessionId = newUser.id;
+        persistUsers();
+        localStorage.setItem(STORAGE_KEYS.session, newUser.id);
+        loadUserLists();
+        authFormEl.reset();
+        syncHeaderAndModal();
+        renderGrid();
+        closeAuthModal();
+        return;
+      }
+
+      const found = state.users.find(u => u.identifier.toLowerCase() === identifier);
+      const valid = found ? await verifyStoredPassword(found, password) : false;
+      if (!found || !valid) {
+        authErrorEl.textContent = 'İstifadəçi adı və ya şifrə yanlışdır.';
+        authErrorEl.classList.remove('hidden');
+        return;
+      }
+
+      const guestFavs = safeJsonParse(localStorage.getItem(STORAGE_KEYS.guestFavs), []);
+      const guestWatched = safeJsonParse(localStorage.getItem(STORAGE_KEYS.guestWatched), []);
+      found.favorites = Array.from(new Set([...(found.favorites || []), ...(Array.isArray(guestFavs) ? guestFavs : [])]));
+      found.watched = Array.from(new Set([...(found.watched || []), ...(Array.isArray(guestWatched) ? guestWatched : [])]));
+      state.sessionId = found.id;
+      persistUsers();
+      localStorage.setItem(STORAGE_KEYS.session, found.id);
+      loadUserLists();
+      authFormEl.reset();
+      syncHeaderAndModal();
+      renderGrid();
+      closeAuthModal();
+    });
+
+    logoutBtnEl.addEventListener('click', () => {
+      state.sessionId = null;
+      localStorage.removeItem(STORAGE_KEYS.session);
+      loadUserLists();
+      syncHeaderAndModal();
+      renderGrid();
+    });
+
+    // Profil şəkli yükləmə və kəsmə
+    avatarFileInputEl.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showAvatarFeedback('Zəhmət olmasa yalnız şəkil faylı seçin.', true);
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        showAvatarFeedback('Şəkil ölçüsü 8 MB-dan böyük olmamalıdır.', true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          state.avatarDraft = {
+            active: true,
+            dataUrl: String(reader.result || ''),
+            naturalWidth: img.naturalWidth || 320,
+            naturalHeight: img.naturalHeight || 320,
+            zoom: 1,
+            panX: 0,
+            panY: 0,
+            dragging: false,
+            dragStartX: 0,
+            dragStartY: 0,
+            startPanX: 0,
+            startPanY: 0
+          };
+          avatarZoomRangeEl.value = '1';
+          avatarPanXRangeEl.value = '0';
+          avatarPanYRangeEl.value = '0';
+          avatarFeedbackEl.classList.add('hidden');
+          syncAvatarCropPreview();
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    avatarZoomRangeEl.addEventListener('input', () => {
+      state.avatarDraft.zoom = Number(avatarZoomRangeEl.value) || 1;
+      syncAvatarCropPreview();
+    });
+    avatarPanXRangeEl.addEventListener('input', () => {
+      state.avatarDraft.panX = Number(avatarPanXRangeEl.value) || 0;
+      syncAvatarCropPreview();
+    });
+    avatarPanYRangeEl.addEventListener('input', () => {
+      state.avatarDraft.panY = Number(avatarPanYRangeEl.value) || 0;
+      syncAvatarCropPreview();
+    });
+
+    avatarCropStageEl.addEventListener('pointerdown', e => {
+      const user = getCurrentUser();
+      if (!user) return;
+      const src = state.avatarDraft.active ? state.avatarDraft.dataUrl : user.avatarDataUrl;
+      if (!src) return;
+      state.avatarDraft.dragging = true;
+      state.avatarDraft.dragStartX = e.clientX;
+      state.avatarDraft.dragStartY = e.clientY;
+      state.avatarDraft.startPanX = state.avatarDraft.panX;
+      state.avatarDraft.startPanY = state.avatarDraft.panY;
+      avatarCropStageEl.setPointerCapture(e.pointerId);
+    });
+
+    avatarCropStageEl.addEventListener('pointermove', e => {
+      if (!state.avatarDraft.dragging) return;
+      const dx = (e.clientX - state.avatarDraft.dragStartX) * 1.4;
+      const dy = (e.clientY - state.avatarDraft.dragStartY) * 1.4;
+      state.avatarDraft.panX = Math.max(-100, Math.min(100, state.avatarDraft.startPanX + dx));
+      state.avatarDraft.panY = Math.max(-100, Math.min(100, state.avatarDraft.startPanY + dy));
+      avatarPanXRangeEl.value = String(Math.round(state.avatarDraft.panX));
+      avatarPanYRangeEl.value = String(Math.round(state.avatarDraft.panY));
+      syncAvatarCropPreview();
+    });
+
+    avatarCropStageEl.addEventListener('pointerup', () => {
+      state.avatarDraft.dragging = false;
+    });
+
+    saveAvatarBtnEl.addEventListener('click', () => {
+      const user = getCurrentUser();
+      if (!user) return;
+      const src = state.avatarDraft.active ? state.avatarDraft.dataUrl : user.avatarDataUrl;
+      if (!src) {
+        showAvatarFeedback('Əvvəlcə qalereyadan şəkil seçin.', true);
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const outSize = 320;
+        const canvas = document.createElement('canvas');
+        canvas.width = outSize;
+        canvas.height = outSize;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const { drawW, drawH, left, top } = computeCoverLayout(
+          outSize,
+          img.naturalWidth || outSize,
+          img.naturalHeight || outSize,
+          state.avatarDraft.zoom,
+          state.avatarDraft.panX,
+          state.avatarDraft.panY
+        );
+        ctx.clearRect(0, 0, outSize, outSize);
+        ctx.drawImage(img, left, top, drawW, drawH);
+        const compressed = canvas.toDataURL('image/jpeg', 0.86);
+        user.avatarDataUrl = compressed;
+        persistUsers();
+        syncHeaderAndModal();
+        showAvatarFeedback('Profil şəkli yadda saxlandı.', false);
+      };
+      img.src = src;
+    });
+
+    removeAvatarBtnEl.addEventListener('click', () => {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.avatarDataUrl = '';
+      persistUsers();
+      syncHeaderAndModal();
+      showAvatarFeedback('Profil şəkli silindi.', false);
+    });
+
+    // Şifrə dəyişmə
+    changePasswordFormEl.addEventListener('submit', async e => {
+      e.preventDefault();
+      passwordFeedbackEl.classList.add('hidden');
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const currentPass = currentPasswordInputEl.value;
+      const newPass = newPasswordInputEl.value;
+      const confirmPass = confirmPasswordInputEl.value;
+
+      const isValidCurrent = await verifyStoredPassword(user, currentPass);
+      if (!isValidCurrent) {
+        showPasswordFeedback('Əvvəlki şifrə yanlışdır.', true);
+        return;
+      }
+      if (newPass.length < 6) {
+        showPasswordFeedback('Yeni şifrə ən azı 6 simvol olmalıdır.', true);
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showPasswordFeedback('Yeni şifrələr uyğun gəlmir.', true);
+        return;
+      }
+
+      const newSalt = generateSalt();
+      user.passwordSalt = newSalt;
+      user.passwordHash = await hashPassword(newPass, newSalt);
+      persistUsers();
+      changePasswordFormEl.reset();
+      showPasswordFeedback('Şifrə uğurla yeniləndi.', false);
+    });
+
+    // Başlanğıc
+    (function init() {
+      state.users = safeJsonParse(localStorage.getItem(STORAGE_KEYS.users), []);
+      const savedSession = localStorage.getItem(STORAGE_KEYS.session);
+      if (savedSession && state.users.some(u => u.id === savedSession)) {
+        state.sessionId = savedSession;
+      }
+      loadUserLists();
+      populateGenres();
+      syncTypeTabs();
+      syncHeaderAndModal();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
